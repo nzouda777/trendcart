@@ -1,0 +1,19 @@
+# Automatic HTTPS (Let's Encrypt) for $DOMAIN, proxied to the Next.js server.
+# The www twin redirects to the apex domain.
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Product images and server actions accept up to ~4.4 MB.
+	request_body {
+		max_size 10MB
+	}
+
+	reverse_proxy app:3000 {
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}

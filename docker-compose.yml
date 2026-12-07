@@ -1,0 +1,79 @@
+# Trendcart on a VPS: app + HTTPS reverse proxy + crons.
+# Full guide: docs/deploy-vps.md
+#
+#   docker compose build
+#   docker compose run --rm tools          # apply database migrations
+#   docker compose up -d
+#
+# Secrets live in .env next to this file (copied from .env.example, never committed).
+
+name: trendcart
+
+services:
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?Set NEXT_PUBLIC_SITE_URL in .env}
+    image: trendcart-app:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      # No Vercel Workflow "world" on a VPS: run the pipeline inline (no
+      # serverless time limit here, so long steps are fine).
+      PIPELINE_ENGINE: inline
+    expose:
+      - "3000"
+    networks: [web]
+    logging: &logging
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [web]
+    logging: *logging
+
+  # Replaces Vercel Cron (vercel.json): calls the cron routes with CRON_SECRET.
+  cron:
+    image: alpine:3.22
+    restart: unless-stopped
+    depends_on: [app]
+    env_file: .env
+    volumes:
+      - ./docker/cron.sh:/cron.sh:ro
+    entrypoint: ["/bin/sh", "/cron.sh"]
+    networks: [web]
+    logging: *logging
+
+  # One-off: `docker compose run --rm tools` (migrations) or
+  # `docker compose run --rm tools pnpm admin:create --email ... --name ...`
+  tools:
+    build:
+      context: .
+      target: tools
+    image: trendcart-tools:latest
+    profiles: [tools]
+    env_file: .env
+    networks: [web]
+
+networks:
+  web:
+
+volumes:
+  caddy_data:
+  caddy_config:

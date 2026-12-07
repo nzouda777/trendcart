@@ -19,6 +19,7 @@ AI page copy, a draft Shopify page, review and publishing (Gate 3, page part). S
 - [docs/shopify-template-kit.md](docs/shopify-template-kit.md): install the `product.trendcart`
   template on a store.
 - [docs/operations.md](docs/operations.md): deploy and production checklists, runbook.
+- [docs/deploy-vps.md](docs/deploy-vps.md): self-hosting on a VPS with Docker Compose (FR).
 - [docs/milestones/M1.md](docs/milestones/M1.md), [docs/milestones/M2.md](docs/milestones/M2.md):
   what each milestone delivered, open questions.
 

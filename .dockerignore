@@ -1,0 +1,21 @@
+# Never send secrets or local state into the build context.
+.env*
+!.env.example
+.git
+.gitattributes
+.vercel
+.claude
+claude-2
+.data
+.next
+.swc
+node_modules
+coverage
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+.pnpm-debug.log*
+Dockerfile
+docker-compose*.yml
+.dockerignore
+docker/

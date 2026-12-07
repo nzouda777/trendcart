@@ -50,6 +50,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Docker/VPS image (Dockerfile sets NEXT_OUTPUT=standalone): self-contained
+  // server.js with only the traced node_modules. Vercel builds are unchanged.
+  ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
   cacheComponents: true,
   partialPrefetching: true,
   // Dev-only local database (DATABASE_URL=pglite:...): load PGlite from
